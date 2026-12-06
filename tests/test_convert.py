@@ -65,3 +65,21 @@ def test_damaged_file_fails_alone(tmp_path):
     shutil.copy(FIXTURES / "syllabus.hwpx", good)
     assert main([str(broken), str(good)]) == 1
     assert good.with_suffix(".pdf").exists()
+
+
+def test_json_mode_streams_every_step_then_done(tmp_path, capsys):
+    import json
+    src = tmp_path / "s.hwpx"
+    shutil.copy(FIXTURES / "syllabus.hwpx", src)
+    assert main([str(src), "--json", "-o", str(tmp_path / "out")]) == 0
+    events = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [e.get("step") for e in events[:-1]] == [1, 2, 3, 4]
+    assert events[-1]["event"] == "done" and events[-1]["pages"] == 7
+    assert Path(events[-1]["output"]).exists() and events[-1]["format"] == "pdf"
+
+
+def test_json_mode_reports_failures(tmp_path, capsys):
+    import json
+    assert main([str(tmp_path / "missing.hwp"), "--json"]) == 1
+    event = json.loads(capsys.readouterr().out)
+    assert event["event"] == "failed" and event["reason"] == "file not found"

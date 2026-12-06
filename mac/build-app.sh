@@ -1,18 +1,16 @@
 #!/bin/bash
-# Build the drag-and-drop app into ~/Applications.
+# Build the HWP to PDF window app (PDF or Word output) and install it into ~/Applications.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 app="$HOME/Applications/HWP to PDF.app"
+
+swift build -c release --package-path "$here/HWPtoPDF"
+binary="$(swift build -c release --package-path "$here/HWPtoPDF" --show-bin-path)/HWPtoPDF"
+
 rm -rf "$app"
-osacompile -o "$app" "$here/droplet.applescript"
-/usr/libexec/PlistBuddy -c "Delete :CFBundleDocumentTypes" "$app/Contents/Info.plist" 2>/dev/null || true
-/usr/libexec/PlistBuddy \
-  -c "Add :CFBundleDocumentTypes array" \
-  -c "Add :CFBundleDocumentTypes:0 dict" \
-  -c "Add :CFBundleDocumentTypes:0:CFBundleTypeRole string Viewer" \
-  -c "Add :CFBundleDocumentTypes:0:CFBundleTypeExtensions array" \
-  -c "Add :CFBundleDocumentTypes:0:CFBundleTypeExtensions:0 string hwp" \
-  -c "Add :CFBundleDocumentTypes:0:CFBundleTypeExtensions:1 string hwpx" \
-  "$app/Contents/Info.plist"
-codesign --force --sign - "$app"  # the plist edit invalidated osacompile's ad-hoc signature
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp "$binary" "$app/Contents/MacOS/HWPtoPDF"
+cp "$here/Info.plist" "$app/Contents/Info.plist"
+cp "$here/Resources/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
+codesign --force --sign - "$app"
 echo "built $app"

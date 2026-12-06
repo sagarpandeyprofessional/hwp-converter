@@ -1,4 +1,6 @@
 """Print an HTML file to PDF with a headless Chromium-family browser."""
+import os
+import signal
 import subprocess
 import tempfile
 from pathlib import Path
@@ -25,10 +27,32 @@ def print_to_pdf(html_path, pdf_path):
     with tempfile.TemporaryDirectory(prefix="hwp2pdf-profile-") as profile:
         # Scripts cannot be switched off here: headless printing then writes no PDF.
         # The page's content policy (safety.CSP_META) blocks scripts and every load instead.
+        # No updater, sync or first-run work: a print job must never touch the browser install
+        # (macOS reports that as the calling app "modifying apps").
         args = [find_browser(), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-                "--disable-extensions",
+                "--disable-extensions", "--disable-component-update", "--disable-background-networking",
+                "--disable-sync", "--no-first-run", "--no-default-browser-check",
                 f"--user-data-dir={profile}", f"--print-to-pdf={pdf_path}",
                 Path(html_path).resolve().as_uri()]
-        done = subprocess.run(args, capture_output=True, text=True, timeout=PRINT_TIMEOUT_S)
+        returncode, stderr = run_browser(args)
     if not pdf_path.exists():
-        raise RuntimeError(f"browser wrote no PDF (exit {done.returncode}): {done.stderr.strip()[-300:]}")
+        raise RuntimeError(f"browser wrote no PDF (exit {returncode}): {stderr.strip()[-300:]}")
+
+
+def run_browser(args):
+    """Run the browser in its own process group; on a timeout, a signal or any error, kill the whole group.
+
+    Killing only the browser's main process would leave its GPU and network helpers running and
+    writing into a profile folder that is about to be deleted."""
+    browser = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                               start_new_session=True)
+    try:
+        _, stderr = browser.communicate(timeout=PRINT_TIMEOUT_S)
+    except BaseException:
+        try:
+            os.killpg(browser.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        browser.wait()
+        raise
+    return browser.returncode, stderr

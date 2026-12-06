@@ -16,7 +16,7 @@ BASE_CSS = (
     "body{margin:0;font-family:'Apple SD Gothic Neo','Nanum Gothic',sans-serif}"
     ".p{margin:0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}"
     "table{border-collapse:collapse;table-layout:fixed;margin:0 auto;max-width:100%}"
-    "td table{width:100%!important}"
+    "td table{width:100%!important}td{box-sizing:border-box}"
     "tr,table.block{break-inside:avoid}table.keep{break-after:avoid}"
     "table.block+table.block{margin-top:-0.12mm}"
     ".section+.section{break-before:page}.inlined{margin:1mm 0;color:#444}"

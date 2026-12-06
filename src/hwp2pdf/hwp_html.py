@@ -6,6 +6,7 @@ from pathlib import Path
 
 from defusedxml.ElementTree import fromstring
 
+from .hwp_columns import add_column_widths
 from .safety import CSP_META
 
 # Hancom stores some symbols in the Private Use Area; map the ones seen in real files.
@@ -17,7 +18,12 @@ FLOW_RESET_CSS = (
     ".Paper,.Page,.HeaderPageFooter{border:none!important;box-shadow:none!important;background:#fff!important;"
     "margin:0!important;padding:0!important;width:auto!important}"
     "table{max-width:100%}tr{break-inside:avoid}"
+    # Hancom's cell sizes include the padding, and a table's empty anchor paragraph takes no room.
+    "td{box-sizing:border-box}p:empty:has(+table){min-height:0;line-height:0}"
 )
+# Narrower than this inside its padding, a cell would widen its column to fit one character.
+MIN_CELL_TEXT_MM = 3.6
+CELL_BOX = re.compile(r"(width: ([\d.]+)mm;&#10;\s*height: [\d.]+mm;&#10;\s*padding: ([\d.]+)mm )([\d.]+)mm ([\d.]+mm )([\d.]+)mm")
 
 
 def pyhwp_tool(name):
@@ -60,16 +66,30 @@ def page_rule(page_html):
     return f"@page{{size:{size};margin:{margins}}}"
 
 
+def fit_cell_padding(page):
+    """Hancom lets text run into a narrow cell's side padding; a browser widens the column instead."""
+    def fit(m):
+        width, right, left = float(m.group(2)), float(m.group(4)), float(m.group(6))
+        if width - right - left >= MIN_CELL_TEXT_MM:
+            return m.group(0)
+        side = max(0.0, (width - MIN_CELL_TEXT_MM) / 2)
+        return f"{m.group(1)}{min(right, side):.2f}mm {m.group(5)}{min(left, side):.2f}mm"
+    return CELL_BOX.sub(fit, page)
+
+
+def finish_page(page, sheet):
+    """pyhwp's page made print-ready: stylesheet inlined behind the content policy, page rule added."""
+    page = add_column_widths(fit_cell_padding(re.sub(r"<link[^>]*styles\.css[^>]*/>", "", page)))
+    head = f"{CSP_META}<style>{sheet}{page_rule(page)}{FLOW_RESET_CSS}</style></head>"
+    return page.replace("</head>", head, 1)
+
+
 def hwp_to_html(hwp_path, work_dir):
     """Write the page into work_dir; return (html_path, warnings)."""
     out = Path(work_dir) / "html"
     run_tool([pyhwp_tool("hwp5html"), "--output", str(out), str(hwp_path)])
-    page = fix_text((out / "index.xhtml").read_text(encoding="utf-8"))
-    sheet = (out / "styles.css").read_text(encoding="utf-8")
-    # Inline the stylesheet so the content policy can forbid every external load.
-    page = re.sub(r"<link[^>]*styles\.css[^>]*/>", "", page)
-    head = f"{CSP_META}<style>{sheet}{page_rule(page)}{FLOW_RESET_CSS}</style></head>"
-    page = page.replace("</head>", head, 1)
+    page = finish_page(fix_text((out / "index.xhtml").read_text(encoding="utf-8")),
+                       (out / "styles.css").read_text(encoding="utf-8"))
     fixed = out / "print.xhtml"
     fixed.write_text(page, encoding="utf-8")
     pua = leftover_pua(page)

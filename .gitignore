@@ -2,3 +2,6 @@
 __pycache__/
 *.pdf
 .pytest_cache/
+mac/HWPtoPDF/.build/
+.DS_Store
+.ruff_cache/
