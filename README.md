@@ -63,11 +63,16 @@ mac/build-app.sh          # build the SwiftUI app into ~/Applications/HWP to PDF
 Needs macOS, [uv](https://docs.astral.sh/uv/) and Google Chrome (or Chromium, Edge, Brave).
 
 ```bash
-uv tool install git+https://github.com/sagarpandeyprofessional/hwp2pdf
+uv tool install git+https://github.com/sagarpandeyprofessional/hwp-converter
 ```
 
 The test syllabus is anonymised: names, course codes and rooms are placeholders.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+[PolyForm Noncommercial 1.0.0](LICENSE): free for personal use, study, research, schools,
+charities and public bodies. Commercial use is not allowed without a separate licence; open an
+issue to ask for one.
+
+hwp2pdf calls [pyhwp](https://github.com/mete0r/pyhwp) as a separate tool to read `.hwp` files.
+pyhwp has its own licence (AGPL-3.0-or-later), which this licence does not change.

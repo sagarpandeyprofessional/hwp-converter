@@ -96,7 +96,7 @@ struct FormatBar: View {
 }
 
 struct MissingToolBanner: View {
-    static let install = "uv tool install git+https://github.com/sagarpandeyprofessional/hwp2pdf"
+    static let install = "uv tool install git+https://github.com/sagarpandeyprofessional/hwp-converter"
 
     static func copyCommand() {
         NSPasteboard.general.clearContents()

@@ -7,7 +7,7 @@
 	<key>CFBundleIdentifier</key><string>io.github.sagarpandeyprofessional.hwp2pdf</string>
 	<key>CFBundleExecutable</key><string>HWPtoPDF</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>Copyright (c) 2026 Sagar Pandey. MIT License.</string>
+	<string>Copyright (c) 2026 Sagar Pandey. Free for noncommercial use (PolyForm Noncommercial 1.0.0).</string>
 	<key>CFBundleIconFile</key><string>AppIcon</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleShortVersionString</key><string>0.2.0</string>
