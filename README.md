@@ -70,9 +70,9 @@ The test syllabus is anonymised: names, course codes and rooms are placeholders.
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE): free for personal use, study, research, schools,
-charities and public bodies. Commercial use is not allowed without a separate licence; open an
-issue to ask for one.
+[PolyForm Strict 1.0.0](LICENSE): you may use it for personal, noncommercial purposes.
+You may not use it commercially, share or sell copies, or publish changed versions. For any other
+use, open an issue to ask for a licence.
 
 hwp2pdf calls [pyhwp](https://github.com/mete0r/pyhwp) as a separate tool to read `.hwp` files.
 pyhwp has its own licence (AGPL-3.0-or-later), which this licence does not change.
