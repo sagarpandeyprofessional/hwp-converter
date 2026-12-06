@@ -3,7 +3,7 @@ name = "hwp2pdf"
 version = "0.1.0"
 description = "Convert Hancom .hwp and .hwpx documents to A4 PDF that is never cropped"
 requires-python = ">=3.11"
-license = "PolyForm-Strict-1.0.0"
+license = "LicenseRef-PolyForm-Strict-1.0.0"
 license-files = ["LICENSE"]
 dependencies = [
     "pyhwp>=0.1b15",
