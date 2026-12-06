@@ -28,6 +28,7 @@ Read the Open rules at the start of every session in this repo.
 | 2026-12-06 | A preview showed a failed PDF as clean and its saves never reached the queue row | The preview copied URLs out of the queue job instead of sharing the job | Pass the model object, not values taken from it; `aQueuePdfThatFailedItsChecksKeepsItsWarning`, `savingFromThePreviewMarksTheQueueRowSaved` |
 | 2026-12-06 | A unit test launched the real CLI and left folders in TMPDIR | It used `ConverterStore.shared` | The store takes the tool and folder as parameters; tests use stub tools |
 | 2026-12-06 | A comment promised A4-exact printing that the code did not do; the window minimum was set without measuring the toolbar | Claims and sizes were written from intent, not measured | `theBarFitsTheSmallestWindowWithTheLongestLabels`; check output claims against a real run |
+| 2026-12-06 | Pushed a `pyproject.toml` that could not build (license `PolyForm-Strict-1.0.0` is not an SPDX id) | The gate was `pytest \| tail -1` inside an `&&` chain: the pipe returned tail's exit code, so the failed build did not stop the push | Never put a gate behind a pipe in a push chain (use `set -o pipefail` or check the summary line); before any push, install from the pushed URL into a scratch tool dir and run `hwp2pdf --help` |
 
 ## Automated
 
